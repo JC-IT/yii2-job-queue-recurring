@@ -36,6 +36,8 @@ class RecurringJob extends ActiveRecord
         return [
             TimestampBehavior::class => [
                 'class' => TimestampBehavior::class,
+                'createdAtAttribute' => 'createdAt',
+                'updatedAtAttribute' => 'updatedAt',
                 'value' => new Expression('NOW()'),
             ]
         ];
@@ -43,7 +45,7 @@ class RecurringJob extends ActiveRecord
 
     public function getIsDue(): bool
     {
-        return CronExpression::factory($this->cron)->isDue();
+        return (new CronExpression($this->cron))->isDue();
     }
 
     public function rules(): array
@@ -53,7 +55,7 @@ class RecurringJob extends ActiveRecord
             [['description'], StringValidator::class],
             [['cron'], function ($attribute, $params, InlineValidator $validator) {
                 try {
-                    CronExpression::factory($this->cron);
+                    new CronExpression($this->cron);
                 } catch (\InvalidArgumentException $e) {
                     $this->addError($attribute, $e->getMessage());
                 }
