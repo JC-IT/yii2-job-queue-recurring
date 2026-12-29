@@ -32,14 +32,14 @@ public function actions(): array
     ];
 }
 ```
-- Run action, i.e. `./yii job-queue/recurring`
+- Run action, i.e. `./yii job-queue/recurring`. Run it only once per database, also when there are multiple servers.
 - Add a recurring job to the database i.e.
 ```php
 $jobFactory = \Yii::createObject(\JCIT\jobqueue\interfaces\JobFactoryInterface::class);
 $job = new \JCIT\jobqueue\models\activeRecord\RecurringJob([
     'name' => 'Hello world job',
     'description' => 'Say hello to the world every minute',
-    'job_data' => $jobFactory->saveToArray(new \JCIT\jobqueue\jobs\HelloJob('world')),
+    'jobData' => $jobFactory->saveToArray(new \JCIT\jobqueue\jobs\HelloJob('world')),
     'cron' => '* * * * *'
 ]);
 $job->save();
