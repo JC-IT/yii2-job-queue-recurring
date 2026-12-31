@@ -32,4 +32,47 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-scripts
       - name: Run tests
-        run: composer test
+        run: composer test -- --coverage-xml
+      - name: Create coverage badge
+        if: matrix.php == '8.5'
+        run: |
+          mkdir badges
+          php -r '
+            $metrics = simplexml_load_file("tests/_output/coverage.xml")->project->metrics;
+            $coverage = 100 * (int) $metrics["coveredstatements"] / max(1, (int) $metrics["statements"]);
+            echo json_encode([
+                "schemaVersion" => 1,
+                "label" => "coverage",
+                "message" => floor($coverage) . "%",
+                "color" => $coverage >= 80 ? "brightgreen" : ($coverage >= 60 ? "yellow" : "red"),
+            ]);
+          ' > badges/coverage.json
+          cat badges/coverage.json
+      - name: Store coverage badge
+        if: matrix.php == '8.5'
+        uses: actions/upload-artifact@v4
+        with:
+          name: badges
+          path: badges
+  badges:
+    name: Publish badges
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: badges
+          path: badges
+      # The README reads the badges from this branch, it only ever contains the latest version.
+      - name: Push to the badges branch
+        working-directory: badges
+        run: |
+          git init --initial-branch=badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add coverage.json
+          git commit --message "chore: update badges"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" badges

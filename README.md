@@ -1,5 +1,11 @@
 # A recurring job extension for Job Queue for Yii2 based on Beanstalkd
 
+[![Build status](https://github.com/JC-IT/yii2-job-queue-recurring/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/JC-IT/yii2-job-queue-recurring/actions/workflows/ci.yaml?query=branch%3Amaster)
+[![Code coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJC-IT%2Fyii2-job-queue-recurring%2Fbadges%2Fcoverage.json)](https://github.com/JC-IT/yii2-job-queue-recurring/actions/workflows/ci.yaml?query=branch%3Amaster)
+[![Latest version](https://img.shields.io/packagist/v/jc-it/yii2-job-queue-recurring)](https://packagist.org/packages/jc-it/yii2-job-queue-recurring)
+[![PHP version](https://img.shields.io/packagist/dependency-v/jc-it/yii2-job-queue-recurring/php)](https://packagist.org/packages/jc-it/yii2-job-queue-recurring)
+[![License](https://img.shields.io/packagist/l/jc-it/yii2-job-queue-recurring)](LICENSE)
+
 This extension provides a package that implements a way to store recurring jobs in the database for the yii2 job queue.
 
 ```bash
