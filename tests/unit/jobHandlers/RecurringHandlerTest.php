@@ -11,7 +11,10 @@ use JCIT\jobqueue\jobs\HelloJob;
 use JCIT\jobqueue\jobs\RecurringJob;
 use JCIT\jobqueue\migrations\M201103160000CreateRecurringJob;
 use JCIT\jobqueue\migrations\M261229120000AddRecurringJobDelayPriorityTtr;
+use JCIT\jobqueue\models\activeRecord\RecurringJob as ActiveRecordRecurringJob;
 use JCIT\jobqueue\tests\unit\DatabaseTestCase;
+use yii\base\InvalidArgumentException;
+use yii\db\ActiveQuery;
 
 class RecurringHandlerTest extends DatabaseTestCase
 {
@@ -69,5 +72,34 @@ class RecurringHandlerTest extends DatabaseTestCase
         $this->now = '2026-01-01 03:01:01';
         $this->handler->handle(new RecurringJob());
         $this->assertCount(2, $this->queued);
+    }
+
+    public function testCallbacks(): void
+    {
+        $this->createRecurringJob('first');
+        $this->createRecurringJob('second');
+
+        $created = [];
+        $this->handler->queryModifier = fn (ActiveQuery $query) => $query->andWhere(['name' => 'second']);
+        $this->handler->jobCreatedCallback = function (HelloJob $job, ActiveRecordRecurringJob $recurringJob) use (&$created) {
+            $created[] = [$job->getName(), $recurringJob->name];
+        };
+        $this->handler->handle(new RecurringJob());
+
+        $this->assertSame(['second'], $this->queued);
+        $this->assertSame([['second', 'second']], $created);
+    }
+
+    public function testCreateJobRequiresRecurringJobClass(): void
+    {
+        $handler = new class (new JobFactory(), $this->createMock(JobQueueInterface::class)) extends RecurringHandler {
+            public function createJob($recurringJob): JobInterface
+            {
+                return parent::createJob($recurringJob);
+            }
+        };
+
+        $this->expectException(InvalidArgumentException::class);
+        $handler->createJob(new \stdClass());
     }
 }

@@ -10,6 +10,7 @@ use yii\base\BaseObject;
 use yii\console\Application;
 use yii\db\Connection;
 use yii\db\Migration;
+use yii\db\sqlite\QueryBuilder;
 use yii\db\sqlite\Schema;
 
 abstract class DatabaseTestCase extends Unit
@@ -39,6 +40,7 @@ abstract class DatabaseTestCase extends Unit
             ],
         ]);
         \Yii::$container->set(JobFactoryInterface::class, JobFactory::class);
+        \Yii::$container->set(QueryBuilder::class, TestQueryBuilder::class);
 
         foreach ($this->migrations as $migration) {
             (new $migration(['db' => \Yii::$app->db, 'compact' => true]))->safeUp();

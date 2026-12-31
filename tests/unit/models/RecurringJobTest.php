@@ -39,4 +39,10 @@ class RecurringJobTest extends DatabaseTestCase
         $recurringJob = new RecurringJob(['cron' => 'invalid']);
         $this->assertFalse($recurringJob->validate(['cron']));
     }
+
+    public function testInvalidJobData(): void
+    {
+        $recurringJob = new RecurringJob(['jobData' => ['class' => 'app\jobs\RemovedJob', 'data' => []]]);
+        $this->assertFalse($recurringJob->validate(['jobData']));
+    }
 }

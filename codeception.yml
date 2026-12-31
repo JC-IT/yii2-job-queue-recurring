@@ -10,5 +10,7 @@ settings:
 coverage:
   enabled: true
   local: true
+  # Without this, files that are not used by any test are left out of the coverage
+  show_uncovered: true
   include:
     - src/*.php
